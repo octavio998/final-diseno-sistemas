@@ -1,0 +1,33 @@
+package com.musica.service;
+
+import com.musica.model.Artista;
+import com.musica.repository.ArtistaRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+/**
+ * TEMA: Arquitectura en capas (capa Service) para los Artistas.
+ */
+@Service
+public class ArtistaService {
+
+    private final ArtistaRepository artistaRepository;
+
+    public ArtistaService(ArtistaRepository artistaRepository) {
+        this.artistaRepository = artistaRepository;
+    }
+
+    // Requerimiento: crear un artista
+    public Artista crear(Artista artista) {
+        artista.setId(null);
+        return artistaRepository.save(artista);
+    }
+
+    // Requerimiento: retornar un artista por ID (404 si no existe)
+    public Artista buscarPorId(Long id) {
+        return artistaRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "No existe el artista con id " + id));
+    }
+}
