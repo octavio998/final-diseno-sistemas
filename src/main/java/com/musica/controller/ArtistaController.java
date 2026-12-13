@@ -56,4 +56,10 @@ public class ArtistaController {
     public List<Artista> buscarPorEdad(@RequestParam int edad) {
         return artistaService.buscarPorEdad(edad);
     }
+
+    // GET /artistas/menos-canciones?cantidad=10
+    @GetMapping("/menos-canciones")
+    public List<Artista> buscarConMenosCanciones(@RequestParam int cantidad) {
+        return artistaService.buscarConMenosCanciones(cantidad);
+    }
 }

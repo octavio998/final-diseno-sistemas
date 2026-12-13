@@ -53,4 +53,22 @@ public class ArtistaService {
                 .filter(artista -> artista.getEdad() == edad)
                 .toList();
     }
+
+    // Requerimiento: artistas con menos de una determinada cantidad de canciones
+    // TEMA: Java Streams (filtrado, mapeo y reducción).
+    // Las canciones de un artista son las de todos sus discos:
+    //   mapToInt() -> transforma cada disco en su cantidad de canciones (mapeo)
+    //   sum()      -> suma todas las cantidades en un solo número (reducción)
+    public List<Artista> buscarConMenosCanciones(int cantidad) {
+        return artistaRepository.findAll().stream()
+                .filter(artista -> contarCanciones(artista) < cantidad)
+                .toList();
+    }
+
+    // Auxiliar: cuenta las canciones de todos los discos del artista
+    private int contarCanciones(Artista artista) {
+        return artista.getDiscos().stream()
+                .mapToInt(disco -> disco.getCanciones().size())
+                .sum();
+    }
 }
