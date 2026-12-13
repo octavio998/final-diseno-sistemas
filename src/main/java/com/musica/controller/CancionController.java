@@ -3,12 +3,14 @@ package com.musica.controller;
 import com.musica.model.Cancion;
 import com.musica.service.CancionService;
 import jakarta.validation.Valid;
+import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -36,6 +38,15 @@ public class CancionController {
     @PostMapping
     public Cancion crear(@Valid @RequestBody Cancion cancion) {
         return cancionService.crear(cancion);
+    }
+
+    // GET /canciones/buscar?tipo=nombre&texto=love
+    // GET /canciones/buscar?tipo=letra&texto=corazon
+    // TEMA: @RequestParam toma los parámetros que vienen después del "?" en la URL.
+    // Esta ruta va antes de "/{id}" para que "buscar" no se confunda con un id.
+    @GetMapping("/buscar")
+    public List<Cancion> buscar(@RequestParam String tipo, @RequestParam String texto) {
+        return cancionService.buscar(tipo, texto);
     }
 
     // GET /canciones/5  -> busca la canción con id 5
