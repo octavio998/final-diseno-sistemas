@@ -1,5 +1,6 @@
 package com.musica.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -48,6 +49,13 @@ public class Disco {
     @ManyToMany
     private List<Cancion> canciones = new ArrayList<>();
 
+    // Lado inverso de la relación Artista <-> Disco (el dueño es Artista.discos).
+    // TEMA: @JsonIgnore evita la referencia circular al convertir a JSON:
+    // Artista -> discos -> artistas -> discos -> ... (bucle infinito).
+    @ManyToMany(mappedBy = "discos")
+    @JsonIgnore
+    private List<Artista> artistas = new ArrayList<>();
+
     public Disco() {
     }
 
@@ -89,5 +97,13 @@ public class Disco {
 
     public void setCanciones(List<Cancion> canciones) {
         this.canciones = canciones;
+    }
+
+    public List<Artista> getArtistas() {
+        return artistas;
+    }
+
+    public void setArtistas(List<Artista> artistas) {
+        this.artistas = artistas;
     }
 }
