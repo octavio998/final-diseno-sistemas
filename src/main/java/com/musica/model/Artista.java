@@ -59,6 +59,7 @@ public class Artista {
     private String biografia;
 
     // Discos que grabó. Este es el lado "dueño" de la relación muchos-a-muchos.
+    @NotNull(message = "Los discos no pueden ser null")
     @ManyToMany
     private List<Disco> discos = new ArrayList<>();
 

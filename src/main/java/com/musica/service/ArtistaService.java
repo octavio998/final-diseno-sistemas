@@ -1,9 +1,11 @@
 package com.musica.service;
 
 import com.musica.model.Artista;
+import com.musica.model.Disco;
 import com.musica.model.Genero;
 import com.musica.repository.ArtistaRepository;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -15,14 +17,23 @@ import org.springframework.web.server.ResponseStatusException;
 public class ArtistaService {
 
     private final ArtistaRepository artistaRepository;
+    private final DiscoService discoService;
 
-    public ArtistaService(ArtistaRepository artistaRepository) {
+    public ArtistaService(ArtistaRepository artistaRepository, DiscoService discoService) {
         this.artistaRepository = artistaRepository;
+        this.discoService = discoService;
     }
 
     // Requerimiento: crear un artista
     public Artista crear(Artista artista) {
         artista.setId(null);
+        // El JSON solo trae los ids de los discos. TEMA: Java Streams (mapeo):
+        // cambiamos cada uno por el disco completo guardado en la base.
+        // Si algún id no existe, buscarPorId responde 404.
+        List<Disco> discos = artista.getDiscos().stream()
+                .map(disco -> discoService.buscarPorId(disco.getId()))
+                .collect(Collectors.toList());
+        artista.setDiscos(discos);
         return artistaRepository.save(artista);
     }
 
