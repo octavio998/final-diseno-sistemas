@@ -44,4 +44,10 @@ public class ArtistaController {
     public List<Artista> buscarPorGenero(@RequestParam Genero genero) {
         return artistaService.buscarPorGenero(genero);
     }
+
+    // GET /artistas/nacionalidad?pais=Argentina
+    @GetMapping("/nacionalidad")
+    public List<Artista> buscarPorNacionalidad(@RequestParam String pais) {
+        return artistaService.buscarPorNacionalidad(pais);
+    }
 }

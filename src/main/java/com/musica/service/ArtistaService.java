@@ -37,4 +37,9 @@ public class ArtistaService {
     public List<Artista> buscarPorGenero(Genero genero) {
         return artistaRepository.findByGenerosContaining(genero);
     }
+
+    // Requerimiento: artistas de una determinada nacionalidad (país de origen)
+    public List<Artista> buscarPorNacionalidad(String pais) {
+        return artistaRepository.findByPaisOrigenIgnoreCase(pais);
+    }
 }
