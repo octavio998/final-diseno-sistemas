@@ -1,0 +1,38 @@
+package com.musica.controller;
+
+import com.musica.model.Artista;
+import com.musica.service.ArtistaService;
+import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * TEMA: API RESTful - capa Controller para Artistas.
+ * Todas las rutas empiezan con /artistas.
+ */
+@RestController
+@RequestMapping("/artistas")
+public class ArtistaController {
+
+    private final ArtistaService artistaService;
+
+    public ArtistaController(ArtistaService artistaService) {
+        this.artistaService = artistaService;
+    }
+
+    // POST /artistas  (el JSON puede traer "discos":[{"id":1}])
+    @PostMapping
+    public Artista crear(@Valid @RequestBody Artista artista) {
+        return artistaService.crear(artista);
+    }
+
+    // GET /artistas/2
+    @GetMapping("/{id}")
+    public Artista buscarPorId(@PathVariable Long id) {
+        return artistaService.buscarPorId(id);
+    }
+}
