@@ -1,18 +1,22 @@
 package com.musica.controller;
 
+import com.musica.dto.PuntuarRequest;
 import com.musica.model.Disco;
 import com.musica.model.Genero;
 import com.musica.service.DiscoService;
+import com.musica.template.PuntuacionDiscoService;
 import jakarta.validation.Valid;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -24,9 +28,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class DiscoController {
 
     private final DiscoService discoService;
+    private final PuntuacionDiscoService puntuacionDiscoService;
 
-    public DiscoController(DiscoService discoService) {
+    public DiscoController(DiscoService discoService,
+                           PuntuacionDiscoService puntuacionDiscoService) {
         this.discoService = discoService;
+        this.puntuacionDiscoService = puntuacionDiscoService;
     }
 
     // POST /discos  (el JSON puede traer "canciones":[{"id":1},{"id":2}])
@@ -66,5 +73,12 @@ public class DiscoController {
     @GetMapping("/{id}/promedio")
     public double promedio(@PathVariable Long id) {
         return discoService.calcularPromedio(id);
+    }
+
+    // POST /discos/3/puntuar   cuerpo: { "usuarioId": 1, "valor": 4.5 }
+    @PostMapping("/{id}/puntuar")
+    @ResponseStatus(HttpStatus.CREATED)
+    public void puntuar(@PathVariable Long id, @Valid @RequestBody PuntuarRequest request) {
+        puntuacionDiscoService.puntuar(request.usuarioId(), id, request.valor());
     }
 }
