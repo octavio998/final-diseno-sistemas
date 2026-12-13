@@ -1,5 +1,6 @@
 package com.musica.service;
 
+import com.musica.model.Cancion;
 import com.musica.model.Disco;
 import com.musica.model.Genero;
 import com.musica.model.PuntajeDisco;
@@ -7,6 +8,7 @@ import com.musica.repository.DiscoRepository;
 import com.musica.repository.PuntajeDiscoRepository;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -19,16 +21,26 @@ public class DiscoService {
 
     private final DiscoRepository discoRepository;
     private final PuntajeDiscoRepository puntajeDiscoRepository;
+    private final CancionService cancionService;
 
     public DiscoService(DiscoRepository discoRepository,
-                        PuntajeDiscoRepository puntajeDiscoRepository) {
+                        PuntajeDiscoRepository puntajeDiscoRepository,
+                        CancionService cancionService) {
         this.discoRepository = discoRepository;
         this.puntajeDiscoRepository = puntajeDiscoRepository;
+        this.cancionService = cancionService;
     }
 
     // Requerimiento: crear un disco
     public Disco crear(Disco disco) {
         disco.setId(null);
+        // El JSON solo trae los ids de las canciones. TEMA: Java Streams (mapeo):
+        // cambiamos cada una por la canción completa guardada en la base.
+        // Si algún id no existe, buscarPorId responde 404.
+        List<Cancion> canciones = disco.getCanciones().stream()
+                .map(cancion -> cancionService.buscarPorId(cancion.getId()))
+                .collect(Collectors.toList());
+        disco.setCanciones(canciones);
         return discoRepository.save(disco);
     }
 

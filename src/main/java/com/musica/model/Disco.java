@@ -46,6 +46,7 @@ public class Disco {
 
     // Asociación muchos-a-muchos: un disco tiene varias canciones y una
     // canción podría estar en varios discos. JPA crea la tabla intermedia.
+    @NotNull(message = "Las canciones no pueden ser null")
     @ManyToMany
     private List<Cancion> canciones = new ArrayList<>();
 
