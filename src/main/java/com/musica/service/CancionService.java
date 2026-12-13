@@ -2,6 +2,10 @@ package com.musica.service;
 
 import com.musica.model.Cancion;
 import com.musica.repository.CancionRepository;
+import com.musica.strategy.BusquedaPorLetra;
+import com.musica.strategy.BusquedaPorNombre;
+import com.musica.strategy.EstrategiaBusqueda;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -18,8 +22,16 @@ public class CancionService {
     // Inyección de dependencias: Spring nos entrega el repositorio ya creado
     private final CancionRepository cancionRepository;
 
-    public CancionService(CancionRepository cancionRepository) {
+    // Las estrategias de búsqueda (patrón Strategy)
+    private final BusquedaPorNombre busquedaPorNombre;
+    private final BusquedaPorLetra busquedaPorLetra;
+
+    public CancionService(CancionRepository cancionRepository,
+                          BusquedaPorNombre busquedaPorNombre,
+                          BusquedaPorLetra busquedaPorLetra) {
         this.cancionRepository = cancionRepository;
+        this.busquedaPorNombre = busquedaPorNombre;
+        this.busquedaPorLetra = busquedaPorLetra;
     }
 
     // Requerimiento: crear una canción
@@ -46,5 +58,21 @@ public class CancionService {
         cancion.setGenero(datosNuevos.getGenero());
         // save() con un id existente hace un UPDATE
         return cancionRepository.save(cancion);
+    }
+
+    // Requerimientos: buscar por nombre o por letra (parcial o total)
+    // TEMA: Strategy. Elegimos la estrategia según el "tipo" pedido y luego
+    // la usamos sin importar cuál sea: estrategia.buscar(texto).
+    public List<Cancion> buscar(String tipo, String texto) {
+        EstrategiaBusqueda estrategia;
+        if (tipo.equalsIgnoreCase("nombre")) {
+            estrategia = busquedaPorNombre;
+        } else if (tipo.equalsIgnoreCase("letra")) {
+            estrategia = busquedaPorLetra;
+        } else {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "El tipo de búsqueda debe ser 'nombre' o 'letra'");
+        }
+        return estrategia.buscar(texto);
     }
 }
