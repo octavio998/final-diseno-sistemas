@@ -50,4 +50,10 @@ public class ArtistaController {
     public List<Artista> buscarPorNacionalidad(@RequestParam String pais) {
         return artistaService.buscarPorNacionalidad(pais);
     }
+
+    // GET /artistas/edad?edad=45
+    @GetMapping("/edad")
+    public List<Artista> buscarPorEdad(@RequestParam int edad) {
+        return artistaService.buscarPorEdad(edad);
+    }
 }

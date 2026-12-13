@@ -42,4 +42,15 @@ public class ArtistaService {
     public List<Artista> buscarPorNacionalidad(String pais) {
         return artistaRepository.findByPaisOrigenIgnoreCase(pais);
     }
+
+    // Requerimiento: artistas de una determinada edad
+    // TEMA: Java Streams. Pasamos la lista por un "tubo" de operaciones:
+    //   stream()  -> abre el flujo de datos
+    //   filter()  -> deja solo los que cumplen la condición (filtrado)
+    //   toList()  -> junta el resultado en una lista
+    public List<Artista> buscarPorEdad(int edad) {
+        return artistaRepository.findAll().stream()
+                .filter(artista -> artista.getEdad() == edad)
+                .toList();
+    }
 }
