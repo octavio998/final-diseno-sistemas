@@ -1,13 +1,16 @@
 package com.musica.controller;
 
 import com.musica.model.Artista;
+import com.musica.model.Genero;
 import com.musica.service.ArtistaService;
 import jakarta.validation.Valid;
+import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -34,5 +37,11 @@ public class ArtistaController {
     @GetMapping("/{id}")
     public Artista buscarPorId(@PathVariable Long id) {
         return artistaService.buscarPorId(id);
+    }
+
+    // GET /artistas/genero?genero=JAZZ
+    @GetMapping("/genero")
+    public List<Artista> buscarPorGenero(@RequestParam Genero genero) {
+        return artistaService.buscarPorGenero(genero);
     }
 }
