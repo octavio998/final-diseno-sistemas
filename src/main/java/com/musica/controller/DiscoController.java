@@ -61,4 +61,10 @@ public class DiscoController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha) {
         return discoService.buscarPorFecha(fecha);
     }
+
+    // GET /discos/3/promedio  -> promedio de los puntajes del disco
+    @GetMapping("/{id}/promedio")
+    public double promedio(@PathVariable Long id) {
+        return discoService.calcularPromedio(id);
+    }
 }
