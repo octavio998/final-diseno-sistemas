@@ -1,8 +1,11 @@
 package com.musica.controller;
 
+import com.musica.model.Cancion;
 import com.musica.model.Usuario;
+import com.musica.service.RecomendacionService;
 import com.musica.service.UsuarioService;
 import jakarta.validation.Valid;
+import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -16,9 +19,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class UsuarioController {
 
     private final UsuarioService usuarioService;
+    private final RecomendacionService recomendacionService;
 
-    public UsuarioController(UsuarioService usuarioService) {
+    public UsuarioController(UsuarioService usuarioService,
+                             RecomendacionService recomendacionService) {
         this.usuarioService = usuarioService;
+        this.recomendacionService = recomendacionService;
     }
 
     // POST /usuarios
@@ -31,5 +37,12 @@ public class UsuarioController {
     @GetMapping("/{id}")
     public Usuario buscarPorId(@PathVariable Long id) {
         return usuarioService.buscarPorId(id);
+    }
+
+    // GET /usuarios/1/recomendaciones
+    // Canciones del mismo género que las que le gustan al usuario (puntaje >= 3.5)
+    @GetMapping("/{id}/recomendaciones")
+    public List<Cancion> recomendaciones(@PathVariable Long id) {
+        return recomendacionService.recomendar(id);
     }
 }
