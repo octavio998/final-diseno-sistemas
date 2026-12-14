@@ -1,0 +1,65 @@
+/* Estilos de todas las pantallas. Solo cambian el aspecto, no la lógica. */
+body {
+    font-family: Arial, sans-serif;
+    max-width: 800px;
+    margin: 20px auto;
+    padding: 0 15px;
+}
+
+nav a {
+    margin-right: 15px;
+}
+
+/* Cada formulario (un requerimiento) va dentro de un recuadro */
+form {
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    padding: 0 15px 15px;
+    margin-bottom: 15px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+}
+
+input[type="text"], input[type="number"], input[type="date"], select, textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 6px;
+}
+
+/* Grupos de casillas (géneros, canciones, discos) */
+fieldset label {
+    display: inline-block;
+    margin-right: 15px;
+}
+
+fieldset {
+    margin-bottom: 8px;
+}
+
+/* Recuadro donde se muestra el resultado de cada acción */
+.resultado {
+    margin-top: 10px;
+}
+
+.tarjeta {
+    background: #f2f2f2;
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-top: 8px;
+}
+
+.tarjeta p {
+    margin: 4px 0;
+}
+
+.ok {
+    color: #0a6b1f;
+}
+
+.error {
+    color: #b00020;
+}
