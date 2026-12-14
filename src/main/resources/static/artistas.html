@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Música - Artistas</title>
+    <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+    <nav>
+        <a href="index.html">Inicio</a>
+        <a href="canciones.html">Canciones</a>
+        <a href="artistas.html">Artistas</a>
+        <a href="discos.html">Discos</a>
+        <a href="usuarios.html">Usuarios y puntajes</a>
+    </nav>
+    <h1>Artistas</h1>
+
+    <!-- Hito 2: requerimientos funcionales de Artistas -->
+    <form id="crear">
+        <h2>Crear artista</h2>
+        <label>Nombre <input type="text" name="nombre" required></label>
+        <fieldset id="generos"><legend>Géneros que implementa</legend></fieldset>
+        <label>País de origen <input type="text" name="paisOrigen" required></label>
+        <label>Fecha de nacimiento <input type="date" name="fechaNacimiento" required></label>
+        <label>Fecha de fallecimiento (solo si falleció) <input type="date" name="fechaFallecimiento"></label>
+        <label>Instrumentos (separados por coma) <input type="text" name="instrumentos"></label>
+        <label>Biografía <textarea name="biografia" rows="3"></textarea></label>
+        <fieldset id="discos"><legend>Discos que grabó</legend></fieldset>
+        <button>Crear</button>
+        <div class="resultado"></div>
+    </form>
+
+    <form id="porId">
+        <h2>Buscar por ID</h2>
+        <label>ID <input type="number" name="id" min="1" required></label>
+        <button>Buscar</button>
+        <div class="resultado"></div>
+    </form>
+
+    <form id="porGenero">
+        <h2>Buscar por género</h2>
+        <label>Género <select name="genero"></select></label>
+        <button>Buscar</button>
+        <div class="resultado"></div>
+    </form>
+
+    <form id="porPais">
+        <h2>Buscar por nacionalidad</h2>
+        <label>País <input type="text" name="pais" required></label>
+        <button>Buscar</button>
+        <div class="resultado"></div>
+    </form>
+
+    <form id="porEdad">
+        <h2>Buscar por edad</h2>
+        <label>Edad <input type="number" name="edad" min="0" required></label>
+        <button>Buscar</button>
+        <div class="resultado"></div>
+    </form>
+
+    <form id="porCanciones">
+        <h2>Buscar con menos de N canciones</h2>
+        <label>Cantidad de canciones <input type="number" name="cantidad" min="0" required></label>
+        <button>Buscar</button>
+        <div class="resultado"></div>
+    </form>
+
+    <script src="comun.js"></script>
+    <script>
+        casillasDeGeneros(document.getElementById("generos"));
+        cargarGeneros(document.querySelector("select[name='genero']"));
+
+        // Muestra los discos ya creados para elegirlos
+        async function cargarDiscos() {
+            const discos = await todosLosDiscos();
+            crearCasillas(document.getElementById("discos"), "discos",
+                discos.map(disco => ({ valor: disco.id, texto: disco.nombre })));
+        }
+        cargarDiscos();
+
+        function describirArtista(artista) {
+            const discos = artista.discos.map(disco => disco.nombre).join(", ");
+            return [
+                "#" + artista.id + " - " + artista.nombre + " (" + artista.generos.join(", ") + ")",
+                "País: " + artista.paisOrigen + " - Edad: " + artista.edad,
+                "Nació: " + artista.fechaNacimiento +
+                    (artista.fechaFallecimiento ? " - Falleció: " + artista.fechaFallecimiento : ""),
+                "Instrumentos: " + (artista.instrumentos.join(", ") || "ninguno"),
+                "Biografía: " + (artista.biografia || "-"),
+                "Discos: " + (discos || "ninguno")
+            ];
+        }
+
+        // POST /artistas
+        alEnviar("crear", async (f, resultado) => {
+            const campos = f.elements;
+            const artista = await pedir("POST", "/artistas", {
+                nombre: campos.nombre.value,
+                generos: marcadas(f, "generos"),
+                paisOrigen: campos.paisOrigen.value,
+                fechaNacimiento: campos.fechaNacimiento.value || null,
+                fechaFallecimiento: campos.fechaFallecimiento.value || null,
+                // "guitarra, piano" -> ["guitarra", "piano"]
+                instrumentos: campos.instrumentos.value.split(",")
+                    .map(texto => texto.trim())
+                    .filter(texto => texto !== ""),
+                biografia: campos.biografia.value,
+                // Solo se mandan los ids: el Service busca cada disco completo
+                discos: marcadas(f, "discos").map(id => ({ id: Number(id) }))
+            });
+            agregarMensaje(resultado, "Artista creado.");
+            mostrarLista(resultado, [artista], describirArtista);
+            f.reset();
+        });
+
+        // GET /artistas/{id}
+        alEnviar("porId", async (f, resultado) => {
+            const artista = await pedir("GET", "/artistas/" + f.elements.id.value);
+            mostrarLista(resultado, [artista], describirArtista);
+        });
+
+        // Las demás búsquedas devuelven una lista (el dato va como @RequestParam)
+        async function buscar(url, resultado) {
+            mostrarLista(resultado, await pedir("GET", url), describirArtista);
+        }
+
+        alEnviar("porGenero", (f, resultado) =>
+            buscar("/artistas/genero?genero=" + f.elements.genero.value, resultado));
+        alEnviar("porPais", (f, resultado) =>
+            buscar("/artistas/nacionalidad?pais=" + encodeURIComponent(f.elements.pais.value), resultado));
+        alEnviar("porEdad", (f, resultado) =>
+            buscar("/artistas/edad?edad=" + f.elements.edad.value, resultado));
+        alEnviar("porCanciones", (f, resultado) =>
+            buscar("/artistas/menos-canciones?cantidad=" + f.elements.cantidad.value, resultado));
+    </script>
+</body>
+</html>
