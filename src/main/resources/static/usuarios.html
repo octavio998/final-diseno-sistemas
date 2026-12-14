@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Música - Usuarios y puntajes</title>
+    <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+    <nav>
+        <a href="index.html">Inicio</a>
+        <a href="canciones.html">Canciones</a>
+        <a href="artistas.html">Artistas</a>
+        <a href="discos.html">Discos</a>
+        <a href="usuarios.html">Usuarios y puntajes</a>
+    </nav>
+    <h1>Usuarios y puntajes</h1>
+
+    <!-- Final: usuarios, puntajes y recomendaciones -->
+    <form id="crear">
+        <h2>Crear usuario</h2>
+        <label>Nombre <input type="text" name="nombre" required></label>
+        <button>Crear</button>
+        <div class="resultado"></div>
+    </form>
+
+    <form id="puntuarCancion">
+        <h2>Puntuar una canción</h2>
+        <label>ID de tu usuario <input type="number" name="usuarioId" min="1" required></label>
+        <label>Canción <select name="itemId" required></select></label>
+        <label>Puntaje (0 a 5) <input type="number" name="valor" min="0" max="5" step="0.5" required></label>
+        <button>Puntuar</button>
+        <div class="resultado"></div>
+    </form>
+
+    <form id="puntuarDisco">
+        <h2>Puntuar un disco</h2>
+        <label>ID de tu usuario <input type="number" name="usuarioId" min="1" required></label>
+        <label>Disco <select name="itemId" required></select></label>
+        <label>Puntaje (0 a 5) <input type="number" name="valor" min="0" max="5" step="0.5" required></label>
+        <button>Puntuar</button>
+        <div class="resultado"></div>
+    </form>
+
+    <form id="promedio">
+        <h2>Ver el promedio de un disco</h2>
+        <label>Disco <select name="itemId" required></select></label>
+        <button>Ver promedio</button>
+        <div class="resultado"></div>
+    </form>
+
+    <form id="recomendaciones">
+        <h2>Canciones recomendadas</h2>
+        <p>Canciones del mismo género que las que puntuaste con 3.5 o más.</p>
+        <label>ID de tu usuario <input type="number" name="usuarioId" min="1" required></label>
+        <button>Ver recomendaciones</button>
+        <div class="resultado"></div>
+    </form>
+
+    <script src="comun.js"></script>
+    <script>
+        // Llena las listas desplegables con las canciones y discos cargados
+        function llenar(idFormulario, lista) {
+            const select = document.getElementById(idFormulario).elements.itemId;
+            lista.forEach(item => select.appendChild(new Option(item.nombre, item.id)));
+        }
+
+        async function cargarListas() {
+            llenar("puntuarCancion", await todasLasCanciones());
+            const discos = await todosLosDiscos();
+            llenar("puntuarDisco", discos);
+            llenar("promedio", discos);
+        }
+        cargarListas();
+
+        // POST /usuarios
+        alEnviar("crear", async (f, resultado) => {
+            const usuario = await pedir("POST", "/usuarios", { nombre: f.elements.nombre.value });
+            agregarMensaje(resultado, "Usuario creado. " + usuario.nombre + ", tu ID es " + usuario.id + ".");
+            // Deja el ID escrito en los demás formularios
+            document.querySelectorAll("input[name='usuarioId']").forEach(campo => campo.value = usuario.id);
+        });
+
+        // POST /canciones/{id}/puntuar  y  POST /discos/{id}/puntuar
+        // (en el backend: Template Method para puntuar y Observer para avisar)
+        async function puntuar(ruta, f) {
+            await pedir("POST", ruta + "/" + f.elements.itemId.value + "/puntuar", {
+                usuarioId: Number(f.elements.usuarioId.value),
+                valor: Number(f.elements.valor.value)
+            });
+        }
+
+        alEnviar("puntuarCancion", async (f, resultado) => {
+            await puntuar("/canciones", f);
+            agregarMensaje(resultado, "Puntaje guardado.");
+        });
+
+        alEnviar("puntuarDisco", async (f, resultado) => {
+            await puntuar("/discos", f);
+            const promedio = await pedir("GET", "/discos/" + f.elements.itemId.value + "/promedio");
+            agregarMensaje(resultado, "Puntaje guardado. Promedio del disco: " + promedio.toFixed(2));
+        });
+
+        // GET /discos/{id}/promedio
+        alEnviar("promedio", async (f, resultado) => {
+            const promedio = await pedir("GET", "/discos/" + f.elements.itemId.value + "/promedio");
+            agregarMensaje(resultado, "Promedio: " + promedio.toFixed(2) + " (0 si nadie lo puntuó)");
+        });
+
+        // GET /usuarios/{id}/recomendaciones
+        alEnviar("recomendaciones", async (f, resultado) => {
+            const canciones = await pedir("GET", "/usuarios/" + f.elements.usuarioId.value + "/recomendaciones");
+            mostrarLista(resultado, canciones, describirCancion);
+        });
+    </script>
+</body>
+</html>
