@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Música - Discos</title>
+    <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+    <nav>
+        <a href="index.html">Inicio</a>
+        <a href="canciones.html">Canciones</a>
+        <a href="artistas.html">Artistas</a>
+        <a href="discos.html">Discos</a>
+        <a href="usuarios.html">Usuarios y puntajes</a>
+    </nav>
+    <h1>Discos</h1>
+
+    <!-- Hito 2: requerimientos funcionales de Discos -->
+    <form id="crear">
+        <h2>Crear disco</h2>
+        <label>Nombre <input type="text" name="nombre" required></label>
+        <fieldset id="generos"><legend>Géneros</legend></fieldset>
+        <label>Fecha de lanzamiento <input type="date" name="fechaLanzamiento" required></label>
+        <fieldset id="canciones"><legend>Canciones que lo componen</legend></fieldset>
+        <button>Crear</button>
+        <div class="resultado"></div>
+    </form>
+
+    <form id="porNombre">
+        <h2>Buscar por nombre</h2>
+        <label>Nombre o parte del nombre (vacío muestra todos) <input type="text" name="texto"></label>
+        <button>Buscar</button>
+        <div class="resultado"></div>
+    </form>
+
+    <form id="porGenero">
+        <h2>Buscar por género</h2>
+        <label>Género <select name="genero"></select></label>
+        <button>Buscar</button>
+        <div class="resultado"></div>
+    </form>
+
+    <form id="porFecha">
+        <h2>Buscar por fecha de lanzamiento</h2>
+        <label>Fecha <input type="date" name="fecha" required></label>
+        <button>Buscar</button>
+        <div class="resultado"></div>
+    </form>
+
+    <script src="comun.js"></script>
+    <script>
+        casillasDeGeneros(document.getElementById("generos"));
+        cargarGeneros(document.querySelector("select[name='genero']"));
+
+        // Muestra las canciones ya creadas para elegirlas
+        async function cargarCanciones() {
+            const canciones = await todasLasCanciones();
+            crearCasillas(document.getElementById("canciones"), "canciones",
+                canciones.map(cancion => ({ valor: cancion.id, texto: cancion.nombre })));
+        }
+        cargarCanciones();
+
+        // POST /discos
+        alEnviar("crear", async (f, resultado) => {
+            const disco = await pedir("POST", "/discos", {
+                nombre: f.elements.nombre.value,
+                generos: marcadas(f, "generos"),
+                fechaLanzamiento: f.elements.fechaLanzamiento.value,
+                // Solo se mandan los ids: el Service busca cada canción completa
+                canciones: marcadas(f, "canciones").map(id => ({ id: Number(id) }))
+            });
+            agregarMensaje(resultado, "Disco creado.");
+            mostrarLista(resultado, [disco], describirDisco);
+            f.reset();
+        });
+
+        async function buscar(url, resultado) {
+            mostrarLista(resultado, await pedir("GET", url), describirDisco);
+        }
+
+        alEnviar("porNombre", (f, resultado) =>
+            buscar("/discos/buscar/nombre?texto=" + encodeURIComponent(f.elements.texto.value), resultado));
+        alEnviar("porGenero", (f, resultado) =>
+            buscar("/discos/buscar/genero?genero=" + f.elements.genero.value, resultado));
+        alEnviar("porFecha", (f, resultado) =>
+            buscar("/discos/buscar/fecha?fecha=" + f.elements.fecha.value, resultado));
+    </script>
+</body>
+</html>
