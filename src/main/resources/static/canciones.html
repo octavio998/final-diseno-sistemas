@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Música - Canciones</title>
+    <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+    <nav>
+        <a href="index.html">Inicio</a>
+        <a href="canciones.html">Canciones</a>
+        <a href="artistas.html">Artistas</a>
+        <a href="discos.html">Discos</a>
+        <a href="usuarios.html">Usuarios y puntajes</a>
+    </nav>
+    <h1>Canciones</h1>
+
+    <!-- Hito 1: cada formulario es un requerimiento funcional -->
+    <form id="crear">
+        <h2>Crear canción</h2>
+        <label>Nombre <input type="text" name="nombre" required></label>
+        <label>Letra <textarea name="letra" rows="3" required></textarea></label>
+        <label>Género <select name="genero"></select></label>
+        <button>Crear</button>
+        <div class="resultado"></div>
+    </form>
+
+    <form id="modificar">
+        <h2>Modificar canción</h2>
+        <label>ID de la canción <input type="number" name="id" min="1" required></label>
+        <button type="button" id="cargar">Cargar datos actuales</button>
+        <label>Nombre <input type="text" name="nombre" required></label>
+        <label>Letra <textarea name="letra" rows="3" required></textarea></label>
+        <label>Género <select name="genero"></select></label>
+        <button>Guardar cambios</button>
+        <div class="resultado"></div>
+    </form>
+
+    <form id="porId">
+        <h2>Buscar por ID</h2>
+        <label>ID <input type="number" name="id" min="1" required></label>
+        <button>Buscar</button>
+        <div class="resultado"></div>
+    </form>
+
+    <form id="porNombre">
+        <h2>Buscar por nombre</h2>
+        <label>Nombre o parte del nombre (vacío muestra todas) <input type="text" name="texto"></label>
+        <button>Buscar</button>
+        <div class="resultado"></div>
+    </form>
+
+    <form id="porLetra">
+        <h2>Buscar por letra</h2>
+        <label>Parte de la letra <input type="text" name="texto" required></label>
+        <button>Buscar</button>
+        <div class="resultado"></div>
+    </form>
+
+    <script src="comun.js"></script>
+    <script>
+        document.querySelectorAll("select[name='genero']").forEach(cargarGeneros);
+
+        // Arma el objeto Cancion con lo que escribió el usuario
+        function leerCancion(f) {
+            return { nombre: f.nombre.value, letra: f.letra.value, genero: f.genero.value };
+        }
+
+        // POST /canciones
+        alEnviar("crear", async (f, resultado) => {
+            const cancion = await pedir("POST", "/canciones", leerCancion(f.elements));
+            agregarMensaje(resultado, "Canción creada.");
+            mostrarLista(resultado, [cancion], describirCancion);
+            f.reset();
+        });
+
+        // GET /canciones/{id}: completa el formulario antes de modificar
+        document.getElementById("cargar").addEventListener("click", async () => {
+            const f = document.getElementById("modificar");
+            const resultado = f.querySelector(".resultado");
+            resultado.replaceChildren();
+            try {
+                const cancion = await pedir("GET", "/canciones/" + Number(f.elements.id.value));
+                f.elements.nombre.value = cancion.nombre;
+                f.elements.letra.value = cancion.letra;
+                f.elements.genero.value = cancion.genero;
+            } catch (error) {
+                agregarMensaje(resultado, error.message, "error");
+            }
+        });
+
+        // PUT /canciones/{id}
+        alEnviar("modificar", async (f, resultado) => {
+            const cancion = await pedir("PUT", "/canciones/" + f.elements.id.value, leerCancion(f.elements));
+            agregarMensaje(resultado, "Canción modificada.");
+            mostrarLista(resultado, [cancion], describirCancion);
+        });
+
+        // GET /canciones/{id}
+        alEnviar("porId", async (f, resultado) => {
+            const cancion = await pedir("GET", "/canciones/" + f.elements.id.value);
+            mostrarLista(resultado, [cancion], describirCancion);
+        });
+
+        // GET /canciones/buscar?tipo=...&texto=...  (en el Service usa el patrón Strategy)
+        // encodeURIComponent permite mandar espacios y acentos dentro de la URL.
+        async function buscar(tipo, f, resultado) {
+            const url = "/canciones/buscar?tipo=" + tipo + "&texto=" + encodeURIComponent(f.elements.texto.value);
+            mostrarLista(resultado, await pedir("GET", url), describirCancion);
+        }
+
+        alEnviar("porNombre", (f, resultado) => buscar("nombre", f, resultado));
+        alEnviar("porLetra", (f, resultado) => buscar("letra", f, resultado));
+    </script>
+</body>
+</html>
